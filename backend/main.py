@@ -1,10 +1,15 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base
 from app.routes import auth, customers, rooms, bookings, payments, services, service_usage, staff, reports
 
 # Create all database tables
-Base.metadata.create_all(bind=engine)
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as exc:
+    # Do not block app startup in serverless/cloud when DB is temporarily unavailable.
+    print(f"Warning: could not auto-create tables: {exc}")
 
 app = FastAPI(
     title="NexStay Hotel Management API",
@@ -13,14 +18,19 @@ app = FastAPI(
 )
 
 # Configure CORS
-origins = [
+default_origins = [
     "http://localhost:3000",
     "http://localhost:3001",
     "http://localhost:5173",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:3001",
     "http://127.0.0.1:5173",
+    "https://frontend-brown-delta-32.vercel.app",
+    "https://frontend-3j1hm22s2-shubham81155s-projects.vercel.app",
 ]
+
+env_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+origins = list(dict.fromkeys(default_origins + env_origins))
 
 app.add_middleware(
     CORSMiddleware,

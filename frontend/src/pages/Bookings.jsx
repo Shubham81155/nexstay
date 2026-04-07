@@ -27,6 +27,20 @@ export default function Bookings() {
     fetchRooms()
   }, [])
 
+  const getErrorMessage = (detail, fallback) => {
+    if (!detail) return fallback
+    if (typeof detail === 'string') return detail
+    if (Array.isArray(detail)) {
+      return detail
+        .map((item) => item?.msg || item?.message || JSON.stringify(item))
+        .join(', ')
+    }
+    if (typeof detail === 'object') {
+      return detail.message || JSON.stringify(detail)
+    }
+    return fallback
+  }
+
   const fetchBookings = async ({ useGlobalLoading = true } = {}) => {
     if (useGlobalLoading) {
       setLoading(true)
@@ -70,17 +84,28 @@ export default function Bookings() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
+      const payload = {
+        customer_id: Number(formData.customer_id),
+        room_id: Number(formData.room_id),
+        check_in_date: formData.check_in_date,
+        check_out_date: formData.check_out_date,
+      }
+
+      if (formData.total_charge !== '' && formData.total_charge !== null && formData.total_charge !== undefined) {
+        payload.total_charge = Number(formData.total_charge)
+      }
+
       if (editingId) {
-        await bookingService.update(editingId, formData)
+        await bookingService.update(editingId, payload)
       } else {
-        await bookingService.create(formData)
+        await bookingService.create(payload)
       }
       setFormData({ customer_id: '', room_id: '', check_in_date: '', check_out_date: '', total_charge: '' })
       setShowForm(false)
       setEditingId(null)
       await fetchBookings({ useGlobalLoading: false })
     } catch (err) {
-      const errorMsg = err.response?.data?.detail || 'Failed to save booking'
+      const errorMsg = getErrorMessage(err.response?.data?.detail, 'Failed to save booking')
       setError(errorMsg)
       console.error(err)
     }
@@ -132,7 +157,7 @@ export default function Bookings() {
       setShowCheckoutModal(true)
       await fetchBookings({ useGlobalLoading: false })
     } catch (err) {
-      const errorMsg = err.response?.data?.detail || 'Failed to checkout booking'
+      const errorMsg = getErrorMessage(err.response?.data?.detail, 'Failed to checkout booking')
       setError(errorMsg)
       console.error(err)
     } finally {
@@ -271,7 +296,7 @@ export default function Bookings() {
                   <td>{booking.room_id}</td>
                   <td>{new Date(booking.check_in_date).toLocaleDateString()}</td>
                   <td>{new Date(booking.check_out_date).toLocaleDateString()}</td>
-                  <td>Rs. {booking.total_charge.toFixed(2)}</td>
+                  <td>Rs. {Number(booking.total_charge || 0).toFixed(2)}</td>
                   <td>
                     <span className={`badge ${booking.status === 'active' ? 'status-active' : 'status-inactive'}`}>
                       {booking.status}
