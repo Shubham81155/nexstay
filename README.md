@@ -1,62 +1,50 @@
 # 🏨 NexStay - Hotel Management System
 
-**Modern Hotel Management Platform Built with React.js + FastAPI**
+A hotel management web app built with React and FastAPI. Front-desk staff can manage guests, rooms, bookings, extra services, checkout, payments and staff, and view reports, from one place.
+
+![NexStay dashboard](docs/screenshots/dashboard.png)
 
 ---
 
-## ⚡ Quick Start
+## 📸 Screenshots
 
-### Prerequisites
-- **Node.js 16+**
-- **Python 3.8+**
-- **MySQL 5.7+**
+| Bookings | New booking |
+|---|---|
+| ![Bookings list](docs/screenshots/bookings.png) | ![New booking form](docs/screenshots/booking-form.png) |
 
-### Run the Project
+| Checkout bill | Service usage |
+|---|---|
+| ![Checkout bill with room and service charges](docs/screenshots/checkout.png) | ![Services added to bookings](docs/screenshots/service-usage.png) |
 
-**Terminal 1 - Backend:**
-```bash
-cd backend
-python main.py
-```
+| Rooms | Revenue report |
+|---|---|
+| ![Room list with status](docs/screenshots/rooms.png) | ![Revenue report](docs/screenshots/reports-revenue.png) |
 
-**Terminal 2 - Frontend:**
-```bash
-cd frontend
-npm run dev
-```
+| Occupancy report | Login |
+|---|---|
+| ![Occupancy report](docs/screenshots/reports-occupancy.png) | ![Login page](docs/screenshots/login.png) |
 
-### Access the Application
-- **Frontend:** http://localhost:3000
-- **Backend API:** http://localhost:8000
-- **API Documentation:** http://localhost:8000/docs
+<details>
+<summary>Mobile view</summary>
 
-### Default Login
-- **Username:** admin
-- **Password:** admin123
+<img src="docs/screenshots/mobile.png" alt="Navigation menu on a phone" width="300">
+
+</details>
 
 ---
 
 ## 📋 Features
 
-✅ **8 Core Modules**
-- Customer Management
-- Room Management
-- Booking System
-- Payment Processing
-- Services Management
-- Staff Directory
-- Advanced Reports
-- Admin Dashboard
-
-✅ **Capabilities**
-- Automatic room status updates
-- Double-booking prevention
-- Auto-calculation of charges
-- Multiple payment methods
-- Real-time statistics
-- Print-friendly reports
-- Responsive mobile design
-- Session-based security
+- **Dashboard** - bookings, revenue, customers and room availability at a glance, with quick links
+- **Customers** - add, edit and delete guest records
+- **Rooms** - Single, Double, Suite and Deluxe rooms with a nightly price and a status (available, booked, maintenance)
+- **Bookings** - the charge is calculated from the dates and room price if left blank; only available rooms can be booked
+- **Service usage** - add services such as laundry, spa or airport transfer to a booking
+- **Checkout** - one click adds up room and service charges, records the payment and frees the room
+- **Payments** - record Cash, Card, Check or Bank Transfer payments against a booking
+- **Staff** - positions, contact details, salary and hire date
+- **Reports** - overview, occupancy, bookings, revenue and services, with a print button
+- **Responsive layout** - collapsible menu on small screens
 
 ---
 
@@ -64,10 +52,108 @@ npm run dev
 
 | Component | Technology |
 |-----------|------------|
-| **Frontend** | React 18, Vite, Bootstrap 5 |
-| **Backend** | FastAPI, SQLAlchemy, Pydantic |
+| **Frontend** | React 18, React Router 6, Vite 5, Bootstrap 5, Axios |
+| **Backend** | FastAPI, SQLAlchemy 2, Pydantic 2 |
 | **Database** | MySQL 5.7+ |
-| **State Management** | React Context API |
+| **State management** | React Context API |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- Python 3.8 - 3.12
+- MySQL 5.7+, running
+
+### 1. Install the backend
+
+```bash
+cd backend
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+# macOS/Linux
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+On MySQL 8+, also run `pip install cryptography` if the connection fails with an authentication error.
+
+Copy the example settings, then edit `backend/.env` with your MySQL username and password:
+
+```bash
+# Windows
+copy .env.example .env
+# macOS/Linux
+cp .env.example .env
+```
+
+### 2. Create the database
+
+From the project root, before starting the backend for the first time:
+
+```bash
+mysql -u root -p < database/nexstay_schema.sql
+```
+
+In PowerShell, which does not support `<`, use `cmd /c "mysql -u root -p < database\nexstay_schema.sql"`.
+
+This creates the `nexstay` database, its tables, the admin login and sample data. Run it once only. The backend can create missing tables by itself, but not the database or the admin login.
+
+`python init_db.py` does the same job, but it always connects as `root` with password `1234` and ignores `.env`.
+
+### 3. Start the backend
+
+```bash
+cd backend
+python main.py
+```
+
+### 4. Start the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 5. Open the app
+
+| | |
+|---|---|
+| **App** | http://localhost:3000 |
+| **API** | http://localhost:8000 |
+| **API docs** | http://localhost:8000/docs |
+| **Login** | `admin` / `admin123` |
+
+---
+
+## 🔐 Configuration
+
+### Backend (`backend/.env`)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DB_HOST` | `localhost` | MySQL host |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_USER` | `root` | MySQL user |
+| `DB_PASSWORD` | empty | MySQL password |
+| `DB_NAME` | `nexstay` | Database name |
+| `CORS_ORIGINS` | empty | Extra allowed frontend URLs, separated by commas, without brackets or quotes |
+
+`http://localhost:3000`, `3001` and `5173` are always allowed. The other variables in `.env.example` are not used by the code at the moment.
+
+### Frontend (`frontend/.env`, optional)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:8000/api` | Backend API URL |
 
 ---
 
@@ -75,276 +161,91 @@ npm run dev
 
 ```
 nexstay/
-├── backend/              # FastAPI Python Backend
+├── backend/
 │   ├── app/
-│   │   ├── models/      # Database models
-│   │   ├── routes/      # API endpoints
-│   │   ├── schemas/     # Request/response validation
-│   │   └── database.py
-│   ├── main.py
-│   ├── requirements.txt
-│   └── .env
-│
-├── frontend/             # React Frontend
+│   │   ├── models/                 # SQLAlchemy models
+│   │   ├── routes/                 # API endpoints
+│   │   ├── schemas/                # Request/response validation
+│   │   └── database.py             # Database connection
+│   ├── main.py                     # API entry point
+│   ├── migrate_frontend_schema.py  # Upgrades an older database to the current columns
+│   └── requirements.txt
+├── frontend/
 │   ├── src/
-│   │   ├── pages/       # Page components
-│   │   ├── components/  # UI components
-│   │   ├── context/     # State management
-│   │   ├── services/    # API client
-│   │   └── App.jsx
-│   ├── package.json
-│   ├── vite.config.js
-│   └── index.html
-│
-├── database/
-│   └── nexstay_schema.sql
-│
+│   │   ├── pages/                  # One file per screen
+│   │   ├── components/             # Navbar, toasts, error boundary
+│   │   ├── context/                # Auth and shared data
+│   │   ├── services/api.js         # API client
+│   │   └── App.jsx                 # Routes
+│   └── vite.config.js
+├── database/nexstay_schema.sql     # Tables and sample data
+├── docs/screenshots/
+├── DATABASE_RELATIONS.md           # ER diagram and data flow
+├── init_db.py
 └── setup.sh / setup.bat
-```
-
----
-
-## 🚀 Full Setup Guide
-
-### 1. Backend Setup
-
-```bash
-cd backend
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-# Edit .env with your MySQL credentials
-
-# Start server
-python main.py
-```
-
-### 2. Frontend Setup
-
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start dev server
-npm run dev
-```
-
-### 3. Database Setup
-
-The database is automatically initialized by FastAPI. If needed, manually run:
-
-```bash
-python init_db.py
 ```
 
 ---
 
 ## 📡 API Endpoints
 
-### Authentication
-```
-POST /api/auth/login
+Interactive documentation is at http://localhost:8000/docs.
+
+| Resource | Endpoints |
+|---|---|
+| **Auth** | `POST /api/auth/login` |
+| **Customers** | `GET, POST /api/customers/` · `GET, PUT, DELETE /api/customers/{id}` |
+| **Rooms** | `GET, POST /api/rooms/` · `GET /api/rooms/available` · `GET, PUT, DELETE /api/rooms/{id}` |
+| **Bookings** | `GET, POST /api/bookings/` · `GET, PUT, DELETE /api/bookings/{id}` · `POST /api/bookings/{id}/checkout` |
+| **Payments** | `GET, POST /api/payments/` · `GET, DELETE /api/payments/{id}` |
+| **Services** | `GET, POST /api/services/` · `GET, PUT, DELETE /api/services/{id}` |
+| **Service usage** | `GET, POST /api/service-usage/` · `GET /api/service-usage/booking/{booking_id}` · `DELETE /api/service-usage/{id}` |
+| **Staff** | `GET, POST /api/staff/` · `GET, PUT, DELETE /api/staff/{id}` |
+| **Reports** | `GET /api/reports/dashboard-stats`, `/occupancy`, `/bookings`, `/revenue`, `/services` |
+| **Health** | `GET /health` |
+
+The bookings and revenue reports accept optional `start_date` and `end_date` query parameters.
+
+---
+
+## 📚 Database
+
+Eight tables: `admin`, `customer`, `room`, `booking`, `payment`, `service`, `service_usage` and `staff`. See [DATABASE_RELATIONS.md](DATABASE_RELATIONS.md) for the ER diagram and how they connect.
+
+---
+
+## ⚠️ Known Limitations
+
+- **The API has no access control.** Login only protects the screens in the browser; anyone who can reach the API can read and change data. Do not expose it to the internet as it is.
+- Passwords are stored as MD5 hashes, which are not secure. Replace them before real use.
+- A room has one status rather than a calendar, so it cannot take a second booking for later dates until the current one is checked out, cancelled or deleted.
+- In the sample data, rooms with active bookings are still marked as available.
+
+---
+
+## 📦 Production Build
+
+```bash
+cd frontend
+npm run build    # output in frontend/dist/
 ```
 
-### Customers
-```
-GET    /api/customers/          # List all
-POST   /api/customers/          # Create
-PUT    /api/customers/{id}      # Update
-DELETE /api/customers/{id}      # Delete
-```
+For the backend on Linux, install Gunicorn and run it from `backend/`:
 
-### Rooms
-```
-GET    /api/rooms/              # List all
-GET    /api/rooms/available     # Get available
-POST   /api/rooms/              # Create
-PUT    /api/rooms/{id}          # Update
-DELETE /api/rooms/{id}          # Delete
-```
-
-### Bookings
-```
-GET    /api/bookings/           # List all
-POST   /api/bookings/           # Create
-PUT    /api/bookings/{id}       # Update
-DELETE /api/bookings/{id}       # Delete
-```
-
-### Payments
-```
-GET    /api/payments/           # List all
-POST   /api/payments/           # Create
-DELETE /api/payments/{id}       # Delete
-```
-
-### Services
-```
-GET    /api/services/           # List all
-POST   /api/services/           # Create
-PUT    /api/services/{id}       # Update
-DELETE /api/services/{id}       # Delete
-```
-
-### Staff
-```
-GET    /api/staff/              # List all
-POST   /api/staff/              # Create
-PUT    /api/staff/{id}          # Update
-DELETE /api/staff/{id}          # Delete
-```
-
-### Reports
-```
-GET /api/reports/dashboard-stats   # Dashboard statistics
-GET /api/reports/occupancy         # Room occupancy
-GET /api/reports/bookings          # Bookings report
-GET /api/reports/revenue           # Revenue analysis
-GET /api/reports/services          # Services analytics
+```bash
+pip install gunicorn
+gunicorn -w 4 -k uvicorn.workers.UvicornWorker main:app
 ```
 
 ---
 
 ## 🐛 Troubleshooting
 
-### Port Already in Use
-```bash
-# Find and kill process on port 8000
-# Windows:
-netstat -ano | findstr :8000
-taskkill /PID <PID> /F
-
-# macOS/Linux:
-lsof -i :8000
-kill -9 <PID>
-```
-
-### MySQL Connection Error
-1. Ensure MySQL is running
-2. Check credentials in `backend/.env`
-3. Run database initialization: `python init_db.py`
-
-### 404 Error on Frontend
-- Ensure `index.html` is in the `frontend/` root directory
-- Clear browser cache: `Ctrl+Shift+R` (Windows) or `Cmd+Shift+R` (macOS)
-
-### Dependencies Not Installing
-```bash
-pip install --upgrade pip
-npm cache clean --force
-```
-
----
-
-## 📦 Production Build
-
-### Frontend
-```bash
-cd frontend
-npm run build
-# Output: dist/ folder with optimized build
-```
-
-### Backend
-- Use Gunicorn: `gunicorn -w 4 -k uvicorn.workers.UvicornWorker main:app`
-- Or deploy to cloud platforms: Heroku, AWS, GCP, Azure
-
----
-
-## 🔐 Configuration Files
-
-### Backend (.env)
-```
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=1234
-DB_NAME=nexstay
-DEBUG=True
-SECRET_KEY=nexstay-secret-key-2026
-CORS_ORIGINS=["http://localhost:3000"]
-```
-
-### Frontend (.env)
-```
-VITE_API_URL=http://localhost:8000/api
-```
-
----
-
-## 📚 Database
-
-**8 Tables:**
-1. admin - Administrator credentials
-2. customer - Guest information
-3. room - Room inventory
-4. booking - Reservations
-5. payment - Payment records
-6. service - Service catalog
-7. service_usage - Service assignments
-8. staff - Employee records
-
-**Sample Data:** Included in `database/nexstay_schema.sql`
-
----
-
-## 🎯 Key Features Explained
-
-### Room Management
-- Track room status (available, booked, maintenance)
-- Categorize rooms by type (single, double, suite, deluxe)
-- Set room pricing per night
-
-### Booking System
-- Create bookings with automatic charge calculation
-- Prevent double-bookings
-- Auto-update room status
-
-### Payments
-- Record payments with multiple methods (cash, card, bank transfer)
-- Link payments to specific bookings
-- Track payment status
-
-### Services
-- Manage service catalog (housekeeping, room service, etc.)
-- Track service usage per booking
-- Calculate service costs
-
-### Reports
-- Real-time dashboard statistics
-- Room occupancy rates
-- Revenue analysis
-- Service performance metrics
-
----
-
-## 💡 Tips
-
-- Use API documentation at `http://localhost:8000/docs` to test endpoints
-- Check browser console (F12) for frontend errors
-- Review server logs for backend errors
-- Sample data is pre-loaded for testing
-
----
-
-## 📝 Notes
-
-- All credentials and API keys are for development only
-- Change `SECRET_KEY` in production
-- Update `CORS_ORIGINS` for production deployment
-- Enable HTTPS for production
-
----
-
-## 🎉 Ready to Use!
-
-Your hotel management system is ready to go. Start the services and login with **admin/admin123** to explore all features!
-
-**Questions?** Check the API docs at http://localhost:8000/docs
-
----
-
-**Version:** 1.0.0 | **Last Updated:** April 2026
+| Problem | What to try |
+|---|---|
+| `email-validator is not installed` | Run `pip install -r requirements.txt` again |
+| Cannot connect to MySQL | Check that MySQL is running and that `backend/.env` is correct |
+| `Invalid username or password` with the default login | The sample data is missing; see [Create the database](#2-create-the-database) |
+| Port 8000 in use (Windows) | `netstat -ano \| findstr :8000`, then `taskkill /PID <PID> /F` |
+| Port 8000 in use (macOS/Linux) | `lsof -i :8000`, then `kill <PID>` |
+| Screens load but show no data | Check that the backend is running and `VITE_API_BASE_URL` is correct |
