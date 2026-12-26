@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.database import get_db
-from app.models import Booking, Payment, ServiceUsage, Room, Customer, Service
+from app.models import Booking, Payment, ServiceUsage, Room, Customer, Service, Staff
 from datetime import datetime, timedelta
 
 router = APIRouter()
@@ -16,6 +16,7 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
     available_rooms = db.query(func.count(Room.room_id)).filter(Room.status == "available").scalar()
     active_bookings = db.query(func.count(Booking.booking_id)).filter(Booking.status == "active").scalar()
     pending_payments = db.query(func.count(Payment.payment_id)).filter(Payment.status != "completed").scalar()
+    total_staff = db.query(func.count(Staff.staff_id)).scalar()
     
     return {
         "total_bookings": total_bookings,
@@ -24,7 +25,8 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
         "total_rooms": total_rooms,
         "available_rooms": available_rooms,
         "active_bookings": active_bookings,
-        "pending_payments": pending_payments
+        "pending_payments": pending_payments,
+        "total_staff": total_staff
     }
 
 @router.get("/bookings")

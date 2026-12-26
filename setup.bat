@@ -77,6 +77,6 @@ echo API Docs: http://localhost:8000/docs
 echo.
 echo Default credentials:
 echo Username: admin
-echo Password: 1234
+echo Password: admin123
 echo.
 pause
